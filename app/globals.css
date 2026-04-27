@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Canonical design tokens - shadcn-style paired colours in HSL tuple form
+  (space-separated, no `hsl()` wrapper). Every `bg-*` has an obvious
+  `text-*-foreground` counterpart; never set a background without also
+  setting the matching foreground.
+
+  To change the palette, override these variables in your own `:root` or
+  a scoped block (e.g. `[data-theme="warm"]`). Keep the names - the
+  Tailwind class mappings in `tailwind.config.ts` read these directly.
+
+  HSL tuples (not hex) because the config wraps them with
+  `hsl(var(--x) / <alpha-value>)`, which is what makes `bg-primary/80`
+  actually emit CSS in Tailwind v3 JIT.
+*/
+:root {
+  /* Auto-declared by Moonshift preflight — fills in palette tokens
+     the generating agent referenced but forgot to declare. */
+  --x: 220 14% 26%;
+
+  --background: 0 0% 4%;
+  --foreground: 0 0% 93%;
+
+  --card: 0 0% 7%;
+  --card-foreground: 0 0% 93%;
+
+  --popover: 0 0% 7%;
+  --popover-foreground: 0 0% 93%;
+
+  --primary: 0 0% 100%;
+  --primary-foreground: 0 0% 4%;
+
+  --secondary: 0 0% 10%;
+  --secondary-foreground: 0 0% 93%;
+
+  --muted: 0 0% 10%;
+  --muted-foreground: 240 5% 65%;
+
+  --accent: 0 0% 10%;
+  --accent-foreground: 0 0% 93%;
+
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 98%;
+
+  --border: 0 0% 16%;
+  --input: 0 0% 10%;
+  --ring: 0 0% 83%;
+
+  --radius: 0.5rem;
+
+  /*
+    Easing tokens. Landing/frontend agents reference these inside arbitrary
+    Tailwind animation values (e.g. `animate-[rise_700ms_var(--ease-ui)_80ms_forwards]`).
+    Defining them here once means agents don't need to invent their own —
+    and prevents the agent from accidentally redefining `--ease-ui` as a
+    color tuple (which kills the animation and leaves elements stuck at
+    `opacity-0`). Override in a scoped block if a specific surface needs
+    a different curve.
+  */
+  --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  color-scheme: dark;
+}
+
+/*
+  Canonical entrance keyframes. Agents commonly write classes like
+  `opacity-0 animate-[rise_700ms_var(--ease-ui)_forwards]` expecting these
+  names to exist. If the keyframe is missing the animation never fires and
+  `opacity-0` leaves the content invisible (see hero h1 from run
+  1777172065663-255da6, 2026-04-26). Keep the set small but cover the names
+  agents reach for: rise, fade-in, fade-up, slide-up, scale-in.
+*/
+@keyframes rise {
+  0%   { opacity: 0; transform: translate3d(0, 18px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes fade-in {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes fade-up {
+  0%   { opacity: 0; transform: translate3d(0, 12px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes slide-up {
+  0%   { opacity: 0; transform: translate3d(0, 24px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes scale-in {
+  0%   { opacity: 0; transform: scale(0.96); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+html,
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  min-height: 100vh;
+}
+
+body {
+  /*
+    Body uses the active pairing's body family. lib/fonts.ts wires
+    --font-body indirectly: each pairing exposes a unique CSS variable
+    (e.g. --font-inter, --font-manrope) and Tailwind's font-body utility
+    resolves to whichever variable belongs to the active pairing's body
+    role. Display copy reaches for `font-display`, code/numerals for
+    `font-mono`. NEVER hard-code a Google Font import here — agents that
+    do trip the "Cannot find name 'Clash_Display'" build error and end
+    up on system fonts.
+  */
+  font-family: var(--font-body, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-feature-settings: "ss01", "cv01";
+  -webkit-font-smoothing: antialiased;
+}
